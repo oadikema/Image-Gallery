@@ -21,6 +21,49 @@ const originalPhotos = [
   ['cc8d44d31261553a.png', 'Frost on a green leaf', '#6d7d4e'],
 ].map(([file, title, accent]): Photo => ({ src: `/assets/${file}`, title, accent }))
 
+const tidalPhotos = [
+  ['shore', 'Turquoise surf on a sandy shore', '#157c82'],
+  ['dusk', 'Sea stacks at violet dusk', '#765782'],
+  ['cliffs', 'Rust-colored cliffs above the sea', '#a85a35'],
+  ['tidepool', 'Emerald tide pool', '#406c4d'],
+  ['dunes', 'Coastal dunes at sunset', '#967126'],
+  ['lighthouse', 'Red lighthouse on a rocky point', '#9f4241'],
+  ['cove', 'Fog over a coastal cove', '#3c6874'],
+  ['shell', 'Pearlescent pink seashell', '#92606b'],
+].map(([file, title, accent]): Photo => ({ src: `/assets/tidal-${file}.webp`, title, accent }))
+
+const albums = {
+  'everyday-colors': {
+    name: 'Everyday Colors',
+    description: 'Small details, unexpected colors, and familiar places.',
+    photos: originalPhotos,
+    covers: [14, 0, 1],
+    tint: '#b5ddf5',
+    background: '#2d97d9',
+    track: '#056aa3',
+    thumb: '#69d1f6',
+  },
+  'tidal-light': {
+    name: 'Tidal Light',
+    description: 'Cliffs, quiet coves, and the changing colors of the coast.',
+    photos: tidalPhotos,
+    covers: [1, 0, 2],
+    tint: '#a8dbd5',
+    background: '#157c82',
+    track: '#09535c',
+    thumb: '#9ae2de',
+  },
+}
+
+type AlbumId = keyof typeof albums
+type GalleryState = { photos: Photo[]; index: number; initial: boolean; notice: string }
+const albumIds = Object.keys(albums) as AlbumId[]
+
+function albumFromHash(): AlbumId | null {
+  const slug = window.location.hash.slice(1)
+  return albumIds.find((id) => id === slug) ?? null
+}
+
 const slots = [
   { x: -24.12, y: 2.8, angle: -18, depth: 1 },
   { x: -11.04, y: -3.63, angle: -9, depth: 2 },
@@ -90,23 +133,130 @@ async function readPhoto(file: File): Promise<Photo | null> {
   return { src, title: file.name.replace(/\.[^.]+$/, '') || 'Added photo', accent }
 }
 
+function Arrow({ back = false }: { back?: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`size-5 ${back ? 'rotate-180' : ''}`}>
+      <path d="M4 12h15m-6-6 6 6-6 6" />
+    </svg>
+  )
+}
+
+function AlbumPicker({ galleries }: { galleries: Record<AlbumId, GalleryState> }) {
+  return (
+    <main className="min-h-dvh bg-[#eff8fc] px-5 text-[#102b42] sm:px-10">
+      <div className="mx-auto max-w-5xl">
+        <header className="flex min-h-18 items-center gap-3 border-b border-[#c8dce8]">
+          <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-[#102b42] text-[#a9e3fa]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-5">
+              <rect x="5" y="7" width="15" height="13" rx="2" />
+              <path d="M4 16H3V6a2 2 0 0 1 2-2h11m-9 13 4-4 3 3 2-2 2 2" />
+              <circle cx="15.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span className="text-sm font-extrabold tracking-wide">Photo Gallery</span>
+        </header>
+
+        <div className="pt-10 pb-8 sm:pt-12 sm:pb-10">
+          <h1 data-page-heading tabIndex={-1} className="w-fit font-editorial text-[clamp(2.65rem,8vw,5rem)] leading-[1.04] tracking-[-0.055em] focus:outline-none">Photo albums</h1>
+          <p className="mt-4 text-base font-medium text-[#3d5c71]">Pick an album to browse its photos.</p>
+        </div>
+
+        <ul className="grid gap-6 pb-12 sm:grid-cols-2">
+          {albumIds.map((id) => {
+            const album = albums[id]
+            return (
+              <li key={id} className="min-w-0">
+                <a href={`#${id}`} className="group block h-full rounded-[1.65rem] border border-[#c8dce8] bg-white p-2.5 transition-shadow hover:shadow-[0_12px_30px_#143b581c] focus-visible:outline-3 focus-visible:outline-offset-4" aria-label={`Open ${album.name}, ${galleries[id].photos.length} photos`}>
+                  <div aria-hidden="true" className="relative isolate aspect-[1.72] overflow-hidden rounded-[1.15rem]" style={{ backgroundColor: album.tint }}>
+                    <span className="absolute top-3 left-3 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-extrabold">{galleries[id].photos.length} photos</span>
+                    {album.covers.map((photoIndex, position) => (
+                      <div
+                        key={photoIndex}
+                        className={`absolute aspect-[.8] w-[33%] overflow-hidden rounded-[8%] bg-[#102b42] shadow-[0_7px_18px_#102b4245] transition-transform duration-300 ${[
+                          'top-[24%] left-[18%] -rotate-13 group-hover:-translate-x-2 group-hover:-rotate-16',
+                          'top-[10%] left-[34%] z-2 -rotate-3 group-hover:-translate-y-1',
+                          'top-[24%] left-[51%] rotate-13 group-hover:translate-x-2 group-hover:rotate-16',
+                        ][position]}`}
+                      >
+                        <PhotoImage photo={album.photos[photoIndex]} />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between gap-3 px-3 pt-4 pb-3">
+                    <div>
+                      <h2 className="font-editorial text-[clamp(1.5rem,3.3vw,2rem)] leading-tight tracking-tight">{album.name}</h2>
+                      <p className="mt-1.5 text-sm font-medium leading-relaxed text-[#3d5c71]">{album.description}</p>
+                    </div>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e7f4fc] transition-colors group-hover:bg-[#102b42] group-hover:text-white"><Arrow /></span>
+                  </div>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </main>
+  )
+}
+
 export default function App() {
-  const [gallery, setGallery] = useState({ photos: originalPhotos, index: 0, initial: true })
-  const [dropActive, setDropActive] = useState(false)
-  const [notice, setNotice] = useState('')
-  const [expanded, setExpanded] = useState(false)
-  const dragDepth = useRef(0)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const picker = useRef<HTMLInputElement>(null)
+  const [activeAlbum, setActiveAlbum] = useState(albumFromHash)
+  const [galleries, setGalleries] = useState<Record<AlbumId, GalleryState>>(() => ({
+    'everyday-colors': { photos: albums['everyday-colors'].photos, index: 0, initial: true, notice: '' },
+    'tidal-light': { photos: albums['tidal-light'].photos, index: 0, initial: true, notice: '' },
+  }))
+  const frame = useRef<HTMLDivElement>(null)
+  const shouldFocus = useRef(false)
   const urls = useRef(new Set<string>())
-  const { photos, index, initial } = gallery
-  const current = photos[index]
-  const background = initial ? '#2d97d9' : current.accent
+
+  useEffect(() => {
+    function navigate() {
+      shouldFocus.current = true
+      setActiveAlbum(albumFromHash())
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+
+  useEffect(() => {
+    if (shouldFocus.current) {
+      frame.current?.querySelector<HTMLElement>('[data-page-heading]')?.focus()
+      shouldFocus.current = false
+    }
+  }, [activeAlbum])
 
   useEffect(() => {
     const ownedUrls = urls.current
     return () => ownedUrls.forEach((url) => URL.revokeObjectURL(url))
   }, [])
+
+  function update(id: AlbumId, change: (previous: GalleryState) => GalleryState) {
+    setGalleries((previous) => ({ ...previous, [id]: change(previous[id]) }))
+  }
+
+  return (
+    <div ref={frame} className="font-album">
+      {activeAlbum
+        ? <Gallery key={activeAlbum} album={albums[activeAlbum]} gallery={galleries[activeAlbum]} setGallery={(change) => update(activeAlbum, change)} rememberUrl={(url) => urls.current.add(url)} />
+        : <AlbumPicker galleries={galleries} />}
+    </div>
+  )
+}
+
+function Gallery({ album, gallery, setGallery, rememberUrl }: {
+  album: (typeof albums)[AlbumId]
+  gallery: GalleryState
+  setGallery: (change: (previous: GalleryState) => GalleryState) => void
+  rememberUrl: (url: string) => void
+}) {
+  const [dropActive, setDropActive] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const dragDepth = useRef(0)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const picker = useRef<HTMLInputElement>(null)
+  const { photos, index, initial, notice } = gallery
+  const current = photos[index]
+  const background = initial ? album.background : current.accent
 
   function select(next: number) {
     setGallery((previous) => next === previous.index ? previous : { ...previous, index: next, initial: false })
@@ -117,17 +267,17 @@ export default function App() {
     const results = await Promise.all(files.map(readPhoto))
     const added = results.filter((photo): photo is Photo => photo !== null)
     if (!added.length) {
-      setNotice('No photos were added. Choose a supported image file.')
+      setGallery((previous) => ({ ...previous, notice: 'No photos were added. Choose a supported image file.' }))
       return
     }
-    added.forEach((photo) => urls.current.add(photo.src))
+    added.forEach((photo) => rememberUrl(photo.src))
     dialog.current?.close()
     setGallery((previous) => ({
       photos: [...previous.photos, ...added],
       index: previous.photos.length,
       initial: false,
+      notice: `${added.length} ${added.length === 1 ? 'photo' : 'photos'} added for this session.${added.length < files.length ? ' Some files could not be opened.' : ''}`,
     }))
-    setNotice(`${added.length} ${added.length === 1 ? 'photo' : 'photos'} added for this session.${added.length < files.length ? ' Some files could not be opened.' : ''}`)
   }
 
   function containsFiles(event: DragEvent) {
@@ -136,12 +286,12 @@ export default function App() {
 
   return (
     <main
-      aria-label="Photo gallery"
-      className="relative grid min-h-dvh place-items-center overflow-clip transition-colors duration-500"
+      aria-labelledby="album-title"
+      className="relative grid min-h-dvh place-items-center overflow-clip transition-colors duration-500 max-sm:py-20"
       style={{
         backgroundColor: background,
-        '--track-color': initial ? '#056aa3' : `color-mix(in srgb, ${background} 65%, #071d2a)`,
-        '--thumb-color': initial ? '#69d1f6' : `color-mix(in srgb, ${background} 52%, white)`,
+        '--track-color': initial ? album.track : `color-mix(in srgb, ${background} 65%, #071d2a)`,
+        '--thumb-color': initial ? album.thumb : `color-mix(in srgb, ${background} 52%, white)`,
       } as CSSProperties}
       onDragEnter={(event) => {
         if (!containsFiles(event)) return
@@ -166,6 +316,12 @@ export default function App() {
         void addPhotos(Array.from(event.dataTransfer.files))
       }}
     >
+      <header className="absolute inset-x-0 top-0 z-5 flex items-center justify-between gap-3 p-4 text-white">
+        <a href="#" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-bold hover:bg-[#17344a] focus-visible:outline-white">
+          <Arrow back /> All albums
+        </a>
+        <h1 id="album-title" data-page-heading tabIndex={-1} className="rounded-full bg-slate-950 px-4 py-2.5 text-center text-sm font-bold focus:outline-none">{album.name}</h1>
+      </header>
       <section aria-label="Photo deck" className="@container relative aspect-[1440/1025] w-full max-w-[calc(100dvh*1.405)] max-sm:aspect-[1/1.04]">
         {photos.map((photo, photoIndex) => {
           const half = Math.floor(photos.length / 2)
@@ -228,7 +384,7 @@ export default function App() {
       <button
         type="button"
         onClick={() => picker.current?.click()}
-        className="absolute right-4 bottom-4 z-5 min-h-11 cursor-pointer rounded-full bg-slate-950 px-4 text-sm text-white opacity-0 hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+        className="absolute right-4 bottom-4 z-5 min-h-11 cursor-pointer rounded-full bg-slate-950 px-4 text-sm font-bold text-white hover:bg-[#17344a]"
       >
         Add photos
       </button>
