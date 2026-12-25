@@ -148,12 +148,11 @@ function AlbumPicker({ galleries }: { galleries: Record<AlbumId, GalleryState> }
         <header className="flex min-h-18 items-center gap-3 border-b border-[#c8dce8]">
           <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-[#102b42] text-[#a9e3fa]">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-5">
-              <rect x="5" y="7" width="15" height="13" rx="2" />
-              <path d="M4 16H3V6a2 2 0 0 1 2-2h11m-9 13 4-4 3 3 2-2 2 2" />
-              <circle cx="15.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+              <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
+              <circle cx="12" cy="13.5" r="3.5" />
             </svg>
           </span>
-          <span className="text-sm font-extrabold tracking-wide">Photo Gallery</span>
+          <span className="text-sm font-extrabold tracking-wide">Obuchi's Photo Gallery</span>
         </header>
 
         <div className="pt-10 pb-8 sm:pt-12 sm:pb-10">
