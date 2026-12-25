@@ -157,8 +157,8 @@ function AlbumPicker({ galleries }: { galleries: Record<AlbumId, GalleryState> }
         </header>
 
         <div className="pt-10 pb-8 sm:pt-12 sm:pb-10">
-          <h1 data-page-heading tabIndex={-1} className="w-fit font-editorial text-[clamp(2.65rem,8vw,5rem)] leading-[1.04] tracking-[-0.055em] focus:outline-none">Photo albums</h1>
-          <p className="mt-4 text-base font-medium text-[#3d5c71]">Pick an album to browse its photos.</p>
+          <h1 data-page-heading tabIndex={-1} className="w-fit font-editorial text-[clamp(2.65rem,8vw,5rem)] leading-[1.04] tracking-[-0.055em] focus:outline-none">Albums</h1>
+          <p className="mt-4 text-base font-medium text-[#3d5c71]">Pick an album to view its photos.</p>
         </div>
 
         <ul className="grid gap-6 pb-12 sm:grid-cols-2">
