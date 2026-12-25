@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Browse an expanded image gallery with a draggable slider, making it easy to navigate and explore visual collections.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
